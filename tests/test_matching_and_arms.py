@@ -95,6 +95,16 @@ def test_version_aware_entity_match():
     assert entity_match("Kimi K2 (Moonshot)", k2)   # legacy containment intact
 
 
+def test_arabic_numbered_entity_names():
+    from widesearch_bench.normalize import entity_match
+    from widesearch_bench.schema import GoldEntity
+
+    gold = GoldEntity("مدار 360")
+    assert entity_match("مَدَار ٣٦٠", gold)
+    assert entity_match("مدار ۳۶۰", gold)
+    assert not entity_match("مدار ٣٦١", gold)
+
+
 # ------------------------------------------------------------------ T4
 
 def test_time_bounds():

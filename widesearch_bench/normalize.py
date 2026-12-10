@@ -19,6 +19,9 @@ import unicodedata
 from .schema import GoldEntity
 
 _PUNCT = re.compile(r"[\-\u2010-\u2015_.,;:!?'\"()\[\]{}<>/\\|@#$%^&*+=~`®™©]")
+_ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+# Tatweel and optional short-vowel marks, not consonants or hamza.
+_ARABIC_PRESENTATION = re.compile(r"[\u0640\u064b-\u0652\u0670]")
 _WS = re.compile(r"\s+")
 _SUFFIXES = (
     "incorporated", "corporation", "company", "limited", "holdings",
@@ -28,7 +31,8 @@ _SUFFIXES = (
 
 
 def normalize(s: str, strip_suffix: bool = True) -> str:
-    s = unicodedata.normalize("NFKC", s)
+    s = unicodedata.normalize("NFKC", s).translate(_ARABIC_DIGITS)
+    s = _ARABIC_PRESENTATION.sub("", s)
     s = s.casefold()
     # Programming-language and product-name symbols distinguish identities.
     s = s.replace("+", " plus ").replace("#", " sharp ")
